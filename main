@@ -1,0 +1,321 @@
+#define _CRT_SECURE_NO_WARNINGS
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <locale.h>
+
+#define MAX_TERMS 100
+#define PI 3.14159265358979323846
+
+/* ==================== Прототипы функций ==================== */
+
+// Задание 1
+double fa(double x);
+double fb(double x);
+void task1_functions(void);
+
+// Задание 2 (мини-проект: хронометраж)
+int get_duration(int start_sec, int end_sec);
+int check_status(int duration_sec);
+int get_full_minutes(int total_sec);
+void print_time_mm_ss(int minutes, int seconds);
+void process_stage(int start_sec, int end_sec);
+void task2_chronometer(void);
+
+// Домашнее задание (прямоугольник)
+double area_rectangle(int width, int height);
+void print_definition(void);
+void draw_rectangle(int width, int height, char symbol);
+void homework_figure(void);
+
+/* ==================== Главная функция ==================== */
+
+int main(void)
+{
+    int menu;
+    setlocale(LC_ALL, "Russian");
+
+    do
+    {
+        printf("\n================ Лабораторная работа №10 (Вариант 9) ================\n");
+        printf("1 - Задание 1: Вычисление функций F1(x) и F2(x)\n");
+        printf("2 - Задание 2: Мини-проект (система хронометража)\n");
+        printf("4 - Домашнее задание: Операции с прямоугольником\n");
+        printf("0 - Выход\n");
+        printf("Выберите пункт меню: ");
+
+        if (scanf("%d", &menu) != 1)
+        {
+            while (getchar() != '\n');
+            menu = -1;
+        }
+
+        switch (menu)
+        {
+        case 1:
+            task1_functions();
+            break;
+        case 2:
+            task2_chronometer();
+            break;
+        case 4:
+            homework_figure();
+            break;
+        case 0:
+            printf("Выход из программы.\n");
+            break;
+        default:
+            printf("Неверный пункт меню. Попробуйте снова.\n");
+            break;
+        }
+    } while (menu != 0);
+
+    system("pause");
+    return 0;
+}
+
+/* ==================== Задание 1 ==================== */
+
+double fa(double x)
+{
+    double y;
+    if (x <= 3.0)
+    {
+        y = x * x - 3.0 * x + 9.0;
+    }
+    else
+    {
+        y = 1.0 / (x * x * x + 3.0);
+    }
+    return y;
+}
+
+double fb(double x)
+{
+    double y = x * exp(sin(x * x));
+    return y;
+}
+
+void task1_functions(void)
+{
+    double x;
+    int choice;
+
+    printf("\n--- Задание 1: Функции F1(x) и F2(x) ---\n");
+    printf("Введите значение x: ");
+    scanf("%lf", &x);
+
+    do
+    {
+        double a = fa(x);
+        double b = fb(x);
+
+        printf("\nВыберите операцию для x = %.4lf:\n", x);
+        printf("1 - Вычислить F1(x) и F2(x)\n");
+        printf("2 - Произведение F1(x) * F2(x)\n");
+        printf("3 - Разность квадратов F1(x)^2 - F2(x)^2\n");
+        printf("4 - Удвоенная сумма 2 * (F1(x) + F2(x))\n");
+        printf("5 - Вывести все результаты сразу\n");
+        printf("6 - Изменить значение x\n");
+        printf("0 - Вернуться в главное меню\n");
+        printf("Ваш выбор: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+        case 1:
+            printf("fa(x) = %lf, fb(x) = %lf\n", a, b);
+            break;
+        case 2:
+            printf("Произведение: %lf\n", a * b);
+            break;
+        case 3:
+            printf("Разность квадратов: %lf\n", a * a - b * b);
+            break;
+        case 4:
+            printf("Удвоенная сумма: %lf\n", 2.0 * (a + b));
+            break;
+        case 5:
+            printf("fa(x) = %lf, fb(x) = %lf\n", a, b);
+            printf("Произведение: %lf\n", a * b);
+            printf("Разность квадратов: %lf\n", a * a - b * b);
+            printf("Удвоенная сумма: %lf\n", 2.0 * (a + b));
+            break;
+        case 6:
+            printf("Введите новое значение x: ");
+            scanf("%lf", &x);
+            break;
+        case 0:
+            break;
+        default:
+            printf("Неверный выбор.\n");
+            break;
+        }
+    } while (choice != 0);
+}
+
+/* ==================== Задание 2 ==================== */
+
+int get_duration(int start_sec, int end_sec)
+{
+    return end_sec - start_sec;
+}
+
+int check_status(int duration_sec)
+{
+    if (duration_sec < 30)
+    {
+        return -1; // Штраф / Дисквалификация
+    }
+    if (duration_sec < 45)
+    {
+        return 1; // Рекорд этапа
+    }
+    return 0; // Норма
+}
+
+int get_full_minutes(int total_sec)
+{
+    return total_sec / 60;
+}
+
+void print_time_mm_ss(int minutes, int seconds)
+{
+    printf("%02d:%02d", minutes, seconds);
+}
+
+void process_stage(int start_sec, int end_sec)
+{
+    int duration = get_duration(start_sec, end_sec);
+    int status = check_status(duration);
+    int safe_dur = (duration < 0) ? 0 : duration;
+    int minutes = get_full_minutes(safe_dur);
+    int seconds = safe_dur % 60;
+
+    printf("Время этапа: ");
+    print_time_mm_ss(minutes, seconds);
+
+    if (status == -1)
+    {
+        printf(" [Дисквалификация]\n");
+    }
+    else if (status == 1)
+    {
+        printf(" [Рекорд!]\n");
+    }
+    else
+    {
+        printf(" [Норма]\n");
+    }
+}
+
+void task2_chronometer(void)
+{
+    char athlete_code;
+    int start_sec, end_sec;
+
+    printf("\n--- Задание 2: Система хронометража ---\n");
+    printf("Вводите однобуквенный код спортсмена, время старта и финиша в секундах.\n");
+    printf("Для завершения введите код '!'.\n");
+
+    while (1)
+    {
+        printf("\nКод спортсмена (или '!' для выхода): ");
+        scanf(" %c", &athlete_code);
+
+        if (athlete_code == '!')
+        {
+            break;
+        }
+
+        printf("Время старта и финиша (в секундах через пробел): ");
+        scanf("%d %d", &start_sec, &end_sec);
+
+        printf("Спортсмен %c -> ", athlete_code);
+        process_stage(start_sec, end_sec);
+    }
+}
+
+/* ==================== Домашнее задание ==================== */
+
+double area_rectangle(int width, int height)
+{
+    return (double)width * (double)height;
+}
+
+void print_definition(void)
+{
+    printf("\nОпределение:\n");
+    printf("Прямоугольник — это четырехугольник (параллелограмм), у которого все углы прямые (равны 90 градусов).\n");
+}
+
+void draw_rectangle(int width, int height, char symbol)
+{
+    int i, j;
+    printf("\nПустой прямоугольник (%dx%d):\n", width, height);
+    for (i = 0; i < height; ++i)
+    {
+        for (j = 0; j < width; ++j)
+        {
+            if (i == 0 || i == height - 1 || j == 0 || j == width - 1)
+            {
+                printf("%c", symbol);
+            }
+            else
+            {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
+}
+
+void homework_figure(void)
+{
+    int width, height, choice;
+    char symbol;
+
+    printf("\n--- Домашнее задание: Прямоугольник ---\n");
+    printf("Введите символ для отрисовки фигуры: ");
+    scanf(" %c", &symbol);
+    printf("Введите ширину прямоугольника: ");
+    scanf("%d", &width);
+    printf("Введите высоту прямоугольника: ");
+    scanf("%d", &height);
+
+    if (width <= 0 || height <= 0)
+    {
+        printf("Ошибка: размеры фигуры должны быть положительными.\n");
+        return;
+    }
+
+    do
+    {
+        printf("\nОперации с прямоугольником (%dx%d, символ '%c'):\n", width, height, symbol);
+        printf("1 - Рассчитать площадь\n");
+        printf("2 - Вывести определение фигуры\n");
+        printf("3 - Нарисовать фигуру\n");
+        printf("0 - Вернуться в главное меню\n");
+        printf("Выберите пункт: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+        case 1:
+            printf("Площадь прямоугольника: %.2lf\n", area_rectangle(width, height));
+            break;
+        case 2:
+            print_definition();
+            break;
+        case 3:
+            draw_rectangle(width, height, symbol);
+            break;
+        case 0:
+            break;
+        default:
+            printf("Неверный пункт меню.\n");
+            break;
+        }
+    } while (choice != 0);
+}
